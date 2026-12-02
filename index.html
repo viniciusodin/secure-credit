@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secure Credit – Protótipo</title>
+<style>
+:root{--bg:#0e1108;--panel:#171c0f;--panel2:#1f2a0c;--line:#2d3a14;--lime:#d9f535;--moss:#4f7a14;--text:#f1f4e6;--mut:#a6b08c;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-weight:800;font-size:26px;letter-spacing:-.5px}.brand b{color:var(--lime)}
+.tag{font-size:13px;color:var(--mut);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:15px}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:18px;padding:16px 18px}
+.kpi:nth-child(1){background:var(--lime);color:#1a2300}
+.kpi:nth-child(2){background:var(--panel2)}
+.kpi:nth-child(3){background:#2d430e}
+.kpi:nth-child(4){background:var(--panel)}
+.kpi .v{font-size:34px;font-weight:800;letter-spacing:-1px}
+.kpi .l{font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+h2{font-size:17px;margin:0 0 14px}
+.bar{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:10px;margin:9px 0;font-size:14px}
+.bar .t{height:16px;background:#0b0e06;border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--moss);border-radius:8px;transition:width .5s}
+.bar.hot .t i{background:var(--lime)}
+.bar span:last-child{text-align:right;color:var(--mut)}
+#chat{height:300px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.m{max-width:92%;padding:10px 13px;border-radius:14px;font-size:15px;white-space:pre-line}
+.u{align-self:flex-end;background:var(--moss)}
+.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.sug{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px}
+.sug button{background:transparent;color:var(--lime);border:1px solid var(--moss);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+form{display:flex;gap:8px}
+input{flex:1;background:#0b0e06;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px}
+form button{background:var(--lime);color:#1a2300;border:0;border-radius:10px;padding:0 18px;font-weight:700;cursor:pointer}
+footer{margin-top:14px;font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">Secure <b>Credit</b></div><span class="tag">Protótipo · dados fictícios</span></header>
+<div class="filters">
+<select id="fr" aria-label="Região"><option value="">Todas as regiões</option></select>
+<select id="fp" aria-label="Produto"><option value="">Todos os produtos</option></select>
+</div>
+<div class="kpis">
+<div class="kpi"><div class="v" id="k1"></div><div class="l">Carteira total</div></div>
+<div class="kpi"><div class="v" id="k2"></div><div class="l">Inadimplência (atraso acima de 90 dias)</div></div>
+<div class="kpi"><div class="v" id="k3"></div><div class="l">Contratos com atraso acima de 30 dias</div></div>
+<div class="kpi"><div class="v" id="k4"></div><div class="l">Contratos na carteira</div></div>
+</div>
+<div class="grid">
+<div class="card"><h2>Carteira por faixa de atraso</h2><div id="b1"></div><h2 style="margin-top:20px">Inadimplência por produto</h2><div id="b2"></div></div>
+<div class="card"><h2>Assistente Secure Credit</h2>
+<div id="chat" aria-live="polite"><div class="m a">Olá! Pergunte sobre a carteira em português.</div></div>
+<div class="sug" id="sug"></div>
+<form id="f"><input id="q" placeholder="Digite sua pergunta" autocomplete="off" aria-label="Pergunta"><button>Perguntar</button></form>
+</div>
+</div>
+<footer>Todos os clientes e valores são gerados aleatoriamente para demonstração. Inadimplência = saldo em atraso acima de 90 dias ÷ saldo total.</footer>
+</div>
+<script>
+let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+const P=['Crédito pessoal','Consignado','Capital de giro','Financiamento de veículos','Cartão de crédito'],pb=[.24,.07,.17,.12,.28];
+const R=['Sudeste','Sul','Nordeste','Centro-Oeste','Norte'],rb=[1,.8,1.3,1,1.2];
+const N=['Ana','Bruno','Carla','Diego','Elisa','Fábio','Gabriela','Hugo','Isabela','João','Karina','Lucas','Marina','Nelson','Olívia','Paulo','Renata','Sérgio','Tânia','Vitor'];
+const S=['Almeida','Barros','Cardoso','Duarte','Esteves','Ferraz','Gomes','Holanda','Junqueira','Lacerda','Moura','Nogueira'];
+const D=[];for(let i=0;i<800;i++){const p=Math.floor(rnd()*5),r=Math.floor(rnd()*5);const late=rnd()<pb[p]*rb[r];
+D.push({n:N[Math.floor(rnd()*20)]+' '+S[Math.floor(rnd()*12)],p:P[p],r:R[r],v:Math.round((2000+rnd()*rnd()*60000)*(p==2?3:1)),d:late?Math.floor(Math.pow(rnd(),1.4)*180)+1:0})}
+const $=id=>document.getElementById(id),brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}),pc=n=>(n*100).toFixed(1).replace('.',',')+'%';
+const sum=a=>a.reduce((x,y)=>x+y.v,0),rate=a=>sum(a)?sum(a.filter(x=>x.d>90))/sum(a):0;
+R.forEach(x=>$('fr').add(new Option(x,x)));P.forEach(x=>$('fp').add(new Option(x,x)));
+function draw(){const a=D.filter(x=>(!$('fr').value||x.r==$('fr').value)&&(!$('fp').value||x.p==$('fp').value));
+$('k1').textContent=brl(sum(a));$('k2').textContent=pc(rate(a));$('k3').textContent=a.filter(x=>x.d>30).length;$('k4').textContent=a.length;
+const F=[['Em dia',x=>x.d==0],['1 a 30 dias',x=>x.d>=1&&x.d<=30],['31 a 60 dias',x=>x.d>=31&&x.d<=60],['61 a 90 dias',x=>x.d>=61&&x.d<=90],['Acima de 90 dias',x=>x.d>90]],t=sum(a)||1;
+$('b1').innerHTML=F.map((f,i)=>{const v=sum(a.filter(f[1]))/t;return `<div class="bar${i==4?' hot':''}"><span>${f[0]}</span><div class="t"><i style="width:${v*100}%"></i></div><span>${pc(v)}</span></div>`}).join('');
+const rs=P.map(p=>[p,rate(a.filter(x=>x.p==p))]),mx=Math.max(...rs.map(x=>x[1]))||1;
+$('b2').innerHTML=rs.map(x=>`<div class="bar${x[1]==mx?' hot':''}"><span>${x[0]}</span><div class="t"><i style="width:${x[1]/mx*100}%"></i></div><span>${pc(x[1])}</span></div>`).join('')}
+$('fr').onchange=$('fp').onchange=draw;draw();
+function ans(q){const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),m=t.match(/(\d+)\s*dias/);
+if(m&&/(client|atras|devedor|contrato)/.test(t)){const n=+m[1],l=D.filter(x=>x.d>n).sort((a,b)=>b.d-a.d);
+return `${l.length} clientes estão com mais de ${n} dias de atraso, somando ${brl(sum(l))}.\nOs 5 mais atrasados:\n`+l.slice(0,5).map(x=>`• ${x.n}: ${x.d} dias, ${brl(x.v)} (${x.p})`).join('\n')}
+if(/produto/.test(t)&&/(inadimpl|atras|risco)/.test(t)){const rs=P.map(p=>[p,rate(D.filter(x=>x.p==p))]).sort((a,b)=>b[1]-a[1]);
+return `${rs[0][0]} tem a maior inadimplência: ${pc(rs[0][1])}.\nEm seguida: ${rs[1][0]} (${pc(rs[1][1])}) e ${rs[2][0]} (${pc(rs[2][1])}).`}
+if(/regia/.test(t)&&/(inadimpl|atras|risco)/.test(t)){const rs=R.map(r=>[r,rate(D.filter(x=>x.r==r))]).sort((a,b)=>b[1]-a[1]);
+return `${rs[0][0]} tem a maior inadimplência: ${pc(rs[0][1])}. A menor é ${rs[4][0]}, com ${pc(rs[4][1])}.`}
+if(/(carteira|saldo|total)/.test(t))return `A carteira soma ${brl(sum(D))} em ${D.length} contratos.`;
+if(/inadimpl/.test(t))return `A inadimplência geral (atraso acima de 90 dias) é de ${pc(rate(D))} da carteira.`;
+return 'Ainda não sei responder isso. Tente perguntar sobre clientes com atraso, produto ou região com maior inadimplência, ou o total da carteira.'}
+function say(q){if(!q.trim())return;const c=$('chat');c.insertAdjacentHTML('beforeend',`<div class="m u"></div>`);c.lastChild.textContent=q;
+setTimeout(()=>{c.insertAdjacentHTML('beforeend','<div class="m a"></div>');c.lastChild.textContent=ans(q);c.scrollTop=c.scrollHeight},500);c.scrollTop=c.scrollHeight}
+['Quais clientes estão com mais de 30 dias de atraso?','Qual produto tem a maior inadimplência?','Qual região tem a maior inadimplência?'].forEach(q=>{const b=document.createElement('button');b.textContent=q;b.type='button';b.onclick=()=>say(q);$('sug').appendChild(b)});
+$('f').onsubmit=e=>{e.preventDefault();say($('q').value);$('q').value=''};
+</script>
+</body>
+</html>
