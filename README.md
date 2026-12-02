@@ -4,7 +4,7 @@ Protótipo de um painel de BI com assistente em português para acompanhar a car
 
 Projeto de conclusão do **MBA em Business Intelligence** (Descomplica Faculdade Digital).
 
-**Demonstração online:** https://SEU-USUARIO.github.io/secure-credit/
+**Demonstração online:** https://viniciusodin.github.io/secure-credit/
 
 ## O problema
 
